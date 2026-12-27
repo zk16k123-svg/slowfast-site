@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SlowFast — Deterministic Monorepo Build Cache & Codebase Telemetry</title>
+  <meta name="description" content="SlowFast accelerates CI/CD pipelines, distributed monorepo build caching, and developer workspace telemetry for modern engineering teams." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0B0D10;
+      --surface: #12151B;
+      --paper: #F4F1EA;
+      --paper-ink: #0E1014;
+      --ink-1: #FAFAFB;
+      --ink-2: rgba(250, 250, 251, 0.76);
+      --ink-3: rgba(250, 250, 251, 0.54);
+      --ink-4: rgba(250, 250, 251, 0.34);
+      --hairline: rgba(255, 255, 255, 0.075);
+      --accent: #AFDDFF;
+      --ok: #2FB36A;
+      --gutter: 40px;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @media (max-width: 768px) { :root { --gutter: 20px; } }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink-1);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 0 var(--gutter); }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 13, 16, 0.84);
+      backdrop-filter: blur(22px) saturate(130%);
+      -webkit-backdrop-filter: blur(22px) saturate(130%);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+    .wordmark {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mark-box {
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid var(--accent);
+      display: inline-block;
+      position: relative;
+    }
+    .mark-box::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      background: var(--accent);
+    }
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+    @media (max-width: 820px) { .nav-links { display: none; } }
+    .nav-links a:hover { color: var(--accent); }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding: 0 20px;
+      background: #ECEEEF;
+      color: #0B0D10;
+      font-size: 13.5px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-out), background 0.2s var(--ease-out);
+    }
+    .btn-primary:hover { background: var(--accent); transform: translateY(-1px); }
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding: 0 20px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: var(--ink-1);
+      font-size: 13.5px;
+      font-weight: 500;
+      background: transparent;
+      cursor: pointer;
+    }
+    .hero {
+      padding: 88px 0 76px;
+      border-bottom: 1px solid var(--hairline);
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr;
+      gap: 56px;
+      align-items: center;
+    }
+    @media (max-width: 960px) { .hero { grid-template-columns: 1fr; padding: 52px 0; } }
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-family: 'Instrument Serif', serif;
+      font-weight: 400;
+      font-size: clamp(44px, 5.6vw, 76px);
+      line-height: 0.96;
+      letter-spacing: -0.025em;
+      margin-bottom: 22px;
+    }
+    .hero p {
+      color: var(--ink-2);
+      font-size: 17px;
+      max-width: 520px;
+      margin-bottom: 32px;
+    }
+    .cta-group { display: flex; gap: 14px; flex-wrap: wrap; }
+    .terminal-card {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      padding: 26px;
+    }
+    .term-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-3);
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 16px;
+    }
+    pre {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: #DCE7F2;
+      overflow-x: auto;
+    }
+    .c-ok { color: #67E49C; }
+    .c-dim { color: rgba(255, 255, 255, 0.42); }
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--hairline);
+    }
+    @media (max-width: 820px) { .metrics-row { grid-template-columns: repeat(2, 1fr); } }
+    .metric {
+      padding: 36px 24px;
+      border-right: 1px solid var(--hairline);
+    }
+    .metric:last-child { border-right: none; }
+    .metric .num {
+      font-family: 'Instrument Serif', serif;
+      font-size: 48px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 8px;
+    }
+    .metric .lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+    section.block { padding: 84px 0; border-bottom: 1px solid var(--hairline); }
+    h2 {
+      font-family: 'Instrument Serif', serif;
+      font-weight: 400;
+      font-size: clamp(32px, 3.8vw, 52px);
+      line-height: 1.05;
+      margin-bottom: 14px;
+    }
+    .sub { color: var(--ink-2); max-width: 580px; margin-bottom: 44px; }
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border: 1px solid var(--hairline);
+    }
+    @media (max-width: 860px) { .arch-grid { grid-template-columns: 1fr; } }
+    .arch-cell {
+      padding: 32px;
+      border-right: 1px solid var(--hairline);
+    }
+    .arch-cell:last-child { border-right: none; }
+    .arch-idx {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    .arch-cell h3 { font-size: 18px; font-weight: 500; margin-bottom: 10px; }
+    .arch-cell p { font-size: 14.5px; color: var(--ink-3); }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    @media (max-width: 920px) { .pricing-grid { grid-template-columns: 1fr; } }
+    .plan {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--surface);
+      padding: 34px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    /* Featured plan material polarity */
+    .plan.featured {
+      background: var(--paper);
+      color: var(--paper-ink);
+      border-color: var(--paper);
+    }
+    .plan-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.65;
+      margin-bottom: 12px;
+    }
+    .plan-name { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+    .plan-price {
+      font-family: 'Instrument Serif', serif;
+      font-size: 54px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      margin: 14px 0 6px;
+    }
+    .plan-price span {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      opacity: 0.65;
+    }
+    .plan-desc { font-size: 14px; opacity: 0.75; margin-bottom: 22px; }
+    .plan ul { list-style: none; margin-bottom: 28px; }
+    .plan li {
+      font-size: 13.5px;
+      padding: 8px 0;
+      border-top: 1px solid rgba(128, 128, 128, 0.2);
+      display: flex;
+      justify-content: space-between;
+    }
+    .plan.featured .btn-primary {
+      background: #0E1014;
+      color: #FAFAFB;
+      width: 100%;
+    }
+    .plan .btn-outline { width: 100%; }
+    .legal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 32px;
+    }
+    @media (max-width: 820px) { .legal-grid { grid-template-columns: 1fr; } }
+    .legal-box {
+      padding: 28px;
+      border: 1px solid var(--hairline);
+      background: rgba(255, 255, 255, 0.015);
+    }
+    .legal-box h3 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .legal-box p { font-size: 13.5px; color: var(--ink-3); margin-bottom: 10px; }
+    footer {
+      padding: 48px 0 64px;
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+    .foot-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      max-width: 460px;
+      width: 100%;
+      padding: 32px;
+    }
+    .modal h3 { font-size: 20px; margin-bottom: 10px; }
+    .modal p { font-size: 14px; color: var(--ink-2); margin-bottom: 18px; }
+    .modal input {
+      width: 100%;
+      height: 42px;
+      background: #0B0D10;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      padding: 0 14px;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-row">
+      <a href="#" class="wordmark"><span class="mark-box"></span><span>SLOWFAST</span></a>
+      <nav class="nav-links">
+        <a href="#features">01. Architecture</a>
+        <a href="#pricing">02. Pricing</a>
+        <a href="#policies">03. Terms & Policies</a>
+        <a href="#contact">04. Contact</a>
+      </nav>
+      <button class="btn-primary" onclick="openCheckout('Builder Pro ($69/mo)')">Start Building</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">DETERMINISTIC DEVELOPER INFRASTRUCTURE</div>
+        <h1>Slow down regressions.<br />Ship builds 14x faster.</h1>
+        <p>
+          SlowFast is a cloud-hosted monorepo remote build cache, AST dependency graph analyzer, and real-time CI telemetry workspace built for high-velocity software teams.
+        </p>
+        <div class="cta-group">
+          <a href="#pricing" class="btn-primary">View Subscription Plans</a>
+          <a href="#features" class="btn-outline">Explore Documentation</a>
+        </div>
+      </div>
+      <div class="terminal-card">
+        <div class="term-head">
+          <span>slowfast-cli v2.4.1 · workspace-sync</span>
+          <span>REGION: AP-SOUTHEAST-1</span>
+        </div>
+        <pre><span class="c-dim">$ npx @slowfast/cli build --remote-cache</span>
+[graph] Resolved 142 workspace packages in 38ms
+[cache] 138/142 artifacts restored via CAS digest
+<span class="c-ok">✓ @core/schema          cache hit   (12ms)</span>
+<span class="c-ok">✓ @core/query-planner   cache hit   (19ms)</span>
+<span class="c-ok">✓ @web/dashboard        rebuilt    (1.42s)</span>
+------------------------------------------------
+Total pipeline wall time: 1.84s (saved 4m 18s)</pre>
+      </div>
+    </section>
+  </div>
+
+  <div class="container">
+    <div class="metrics-row">
+      <div class="metric"><div class="num">99.95%</div><div class="lbl">CAS Cache Availability</div></div>
+      <div class="metric"><div class="num">18ms</div><div class="lbl">Median Artifact Lookup</div></div>
+      <div class="metric"><div class="num">AES-256</div><div class="lbl">Client-Side Artifact Sealing</div></div>
+      <div class="metric"><div class="num">Zero</div><div class="lbl">Source Code Retention</div></div>
+    </div>
+
+    <section id="features" class="block">
+      <div class="eyebrow">01 // CORE CAPABILITIES</div>
+      <h2> Precision developer tooling without pipeline bloat.</h2>
+      <p class="sub">Instant integration with Turborepo, Nx, Bazel, Cargo, and Go workspaces via our lightweight CLI daemon.</p>
+      <div class="arch-grid">
+        <div class="arch-cell">
+          <div class="arch-idx">MODULE_01</div>
+          <h3>Content-Addressable Build Cache</h3>
+          <p>Share deterministic build outputs across developer laptops and ephemeral CI runners over HTTP/3 edge storage.</p>
+        </div>
+        <div class="arch-cell">
+          <div class="arch-idx">MODULE_02</div>
+          <h3>Incremental AST Impact Graph</h3>
+          <p>Pinpoint affected test suites on every pull request using syntactic symbol diffing rather than coarse folder globs.</p>
+        </div>
+        <div class="arch-cell">
+          <div class="arch-idx">MODULE_03</div>
+          <h3>Flaky Test & Latency Telemetry</h3>
+          <p>Track p95 compile bottlenecks, memory spikes, and non-deterministic test failures across every branch.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="block">
+      <div class="eyebrow">02 // TRANSPARENT SAAS SUBSCRIPTIONS</div>
+      <h2>Predictable plans for solo builders and engineering teams.</h2>
+      <p class="sub">All prices are billed in USD. Instant digital workspace provisioning upon checkout.</p>
+      <div class="pricing-grid">
+        <div class="plan">
+          <div>
+            <div class="plan-tag">TRIAL PASS · 7 DAYS</div>
+            <div class="plan-name">Starter Sandbox</div>
+            <div class="plan-price">$2 <span>USD / one-time 7-day pass</span></div>
+            <p class="plan-desc">Evaluate full remote build caching and dependency graph analytics on your own repository.</p>
+            <ul>
+              <li><span>Remote Cache Storage</span><span>10 GB CAS</span></li>
+              <li><span>Concurrent Build Workers</span><span>2 Workers</span></li>
+              <li><span>Telemetry Retention</span><span>7 Days</span></li>
+              <li><span>Delivery</span><span>Instant API Token</span></li>
+            </ul>
+          </div>
+          <button class="btn-outline" onclick="openCheckout('Starter Sandbox ($2 / 7-Day Pass)')">Get 7-Day Pass — $2</button>
+        </div>
+
+        <div class="plan featured">
+          <div>
+            <div class="plan-tag">MOST POPULAR · INDIVIDUAL</div>
+            <div class="plan-name">Builder Pro</div>
+            <div class="plan-price">$69 <span>USD / month</span></div>
+            <p class="plan-desc">High-throughput build acceleration and daily AST telemetry quota for full-time engineers.</p>
+            <ul>
+              <li><span>Remote Cache Storage</span><span>250 GB CAS / mo</span></li>
+              <li><span>Concurrent Build Workers</span><span>3 Parallel Streams</span></li>
+              <li><span>AST Graph & CI Insights</span><span>Unlimited Repos</span></li>
+              <li><span>Telemetry Retention</span><span>30 Days</span></li>
+            </ul>
+          </div>
+          <button class="btn-primary" onclick="openCheckout('Builder Pro ($69/month)')">Subscribe Builder Pro — $69/mo</button>
+        </div>
+
+        <div class="plan">
+          <div>
+            <div class="plan-tag">HIGH VELOCITY · POWER SEAT</div>
+            <div class="plan-name">Builder Max</div>
+            <div class="plan-price">$129 <span>USD / month</span></div>
+            <p class="plan-desc">Maximum artifact throughput, priority edge routing, and expanded concurrency for large monorepos.</p>
+            <ul>
+              <li><span>Remote Cache Storage</span><span>750 GB CAS / mo</span></li>
+              <li><span>Concurrent Build Workers</span><span>5 Parallel Streams</span></li>
+              <li><span>Priority Global Edge POPs</span><span>Included</span></li>
+              <li><span>Telemetry Retention</span><span>90 Days</span></li>
+            </ul>
+          </div>
+          <button class="btn-outline" onclick="openCheckout('Builder Max ($129/month)')">Subscribe Builder Max — $129/mo</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="policies" class="block">
+      <div class="eyebrow">03 // LEGAL, COMPLIANCE & BILLING POLICIES</div>
+      <h2>Merchant disclosures & customer protection.</h2>
+      <p class="sub">Clear digital SaaS fulfillment, subscription cancellation, and privacy standards.</p>
+      <div class="legal-grid">
+        <div class="legal-box">
+          <h3>Terms of Service & Fulfillment</h3>
+          <p>SlowFast provides cloud-hosted software development productivity, build caching, and codebase telemetry tools delivered digitally via web dashboard and CLI API tokens immediately upon payment confirmation.</p>
+          <p>Accounts are licensed per registered developer seat and must comply with standard acceptable use laws (no malware distribution, unauthorized network scanning, or unlawful content).</p>
+        </div>
+        <div class="legal-box">
+          <h3>Refund & Cancellation Policy</h3>
+          <p>You may cancel recurring monthly subscriptions ($69/mo Builder Pro or $129/mo Builder Max) at any time from your billing portal with zero cancellation penalty; access continues through the end of the paid billing cycle.</p>
+          <p>Unused subscriptions or accidental duplicate charges reported within 7 days of purchase with fewer than 5% quota consumption are eligible for a full refund to the original payment method within 5–10 business days.</p>
+        </div>
+        <div class="legal-box">
+          <h3>Privacy & Data Protection Policy</h3>
+          <p>SlowFast collects only account authentication details (email address), billing metadata processed securely by PCI-DSS Level 1 payment partners, and encrypted build artifact hashes. We never sell personal data to third parties.</p>
+          <p>Customers may request full workspace data export or permanent account deletion at any time by contacting privacy@slowfast.io.</p>
+        </div>
+        <div class="legal-box" id="contact">
+          <h3>Corporate & Support Contact</h3>
+          <p><strong>Operated by:</strong> SlowFast Labs (Singapore / Global Digital SaaS Division)</p>
+          <p><strong>Customer & Billing Support:</strong> support@slowfast.io</p>
+          <p><strong>Security & Privacy Inquiries:</strong> privacy@slowfast.io</p>
+          <p><strong>Support Hours:</strong> Monday – Saturday, 09:00 – 21:00 SGT (UTC+8), < 12h response SLA.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="foot-row">
+        <div>© 2026 SlowFast. All rights reserved. Digital Developer Productivity SaaS.</div>
+        <div>USD Pricing · PCI-DSS Compliant Checkout · support@slowfast.io</div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="checkout-modal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal">
+      <h3 id="modal-plan">Subscribe to SlowFast</h3>
+      <p>Enter your work email to provision your workspace and proceed to encrypted checkout.</p>
+      <form onsubmit="event.preventDefault(); document.getElementById('modal-msg').style.display='block';">
+        <input type="email" required placeholder="you@company.com" />
+        <button type="submit" class="btn-primary" style="width:100%">Continue to Workspace Provisioning</button>
+      </form>
+      <p id="modal-msg" style="display:none; margin-top:14px; color:#67E49C; font-size:13px;">
+        Verification link queued. For enterprise invoicing or early onboarding, contact support@slowfast.io.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function openCheckout(planName) {
+      document.getElementById('modal-plan').textContent = planName;
+      document.getElementById('modal-msg').style.display = 'none';
+      document.getElementById('checkout-modal').classList.add('open');
+    }
+  </script>
+</body>
+</html>
