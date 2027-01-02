@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Confirmed — SLOWFAST PTE. LTD.</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/slowfast.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a href="/" class="wordmark"><span class="mark-box"></span><span>SLOWFAST</span></a>
+      <span class="status-chip">PAYMENT CONFIRMED</span>
+    </div>
+  </header>
+
+  <main class="container" style="display:grid; place-items:center; padding:72px 20px;">
+    <section class="terminal-card" style="max-width:580px; width:100%; padding:38px;">
+      <div class="eyebrow">DIGITAL SAAS RECEIPT · SLOWFAST PTE. LTD.</div>
+      <h1 class="page-title" style="font-size:40px; margin-bottom:12px;">Payment Authorized.</h1>
+      <p style="color:var(--ink-2); margin-bottom:20px;">
+        Thank you for your subscription. Your payment confirmation has been dispatched via encrypted webhook and your digital workspace entitlement is now active. You may close this window and return to your active workspace tab.
+      </p>
+      <div class="entity-badge" style="margin-bottom:24px;">
+        Reference: <span id="ref-id" class="mono">VERIFIED</span><br />
+        Merchant: SLOWFAST PTE. LTD. (Singapore UEN: 202447014G)<br />
+        Billing Support: <a href="mailto:billing@slowfast.io" style="color:var(--accent);">billing@slowfast.io</a>
+      </div>
+      <div class="cta-group">
+        <a href="/docs/" class="btn-primary">Open CLI Quickstart</a>
+        <a href="/" class="btn-outline">Return to SlowFast Home</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container foot-bottom" style="padding-top:0; border:none;">
+      <div>© 2024–2027 SLOWFAST PTE. LTD. (Singapore UEN: 202447014G · 91 Bencoolen Street, #12-03 Sunshine Plaza, Singapore 189652)</div>
+      <div><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/refund/">Refund Policy</a></div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search);
+      var ref = p.get('order_no') || p.get('intent_id') || 'AUTHORIZED';
+      if (/^[a-zA-Z0-9_-]{3,80}$/.test(ref)) {
+        document.getElementById('ref-id').textContent = ref;
+      }
+    })();
+  </script>
+</body>
+</html>

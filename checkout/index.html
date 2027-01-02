@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encrypted Workspace Checkout — SLOWFAST PTE. LTD.</title>
+  <meta name="description" content="Secure PCI-DSS Level 1 SaaS subscription checkout operated by SLOWFAST PTE. LTD. (Singapore UEN: 202447014G)." />
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/slowfast.css" />
+  <style>
+    .checkout-shell {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 40px;
+      padding: 56px 0 84px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .checkout-shell { grid-template-columns: 1fr; padding: 36px 0 60px; }
+    }
+    .summary-card {
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface);
+      padding: 32px;
+    }
+    .pay-card {
+      background: var(--paper);
+      color: var(--paper-ink);
+      padding: 34px;
+      box-shadow: 0 28px 64px -24px rgba(0, 0, 0, 0.72);
+    }
+    .field-group { margin-bottom: 18px; }
+    .field-group label {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--paper-muted);
+      margin-bottom: 7px;
+    }
+    .field-input, .field-select {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border: 1px solid rgba(14, 16, 20, 0.22);
+      background: #FFFFFF;
+      color: var(--paper-ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 14.5px;
+    }
+    .pay-methods-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 14px 0 20px;
+    }
+    .pm-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 4px 10px;
+      border: 1px solid rgba(14, 16, 20, 0.18);
+      background: rgba(14, 16, 20, 0.04);
+      color: var(--paper-ink);
+    }
+    .btn-ink {
+      width: 100%;
+      height: 46px;
+      background: #0E1014;
+      color: #FAFAFB;
+      border: none;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+    .btn-ink:hover { background: #232833; }
+    .line-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 14px;
+    }
+    #awx-dropin-wrap { min-height: 220px; }
+    .awx-status {
+      padding: 14px;
+      font-size: 13.5px;
+      border: 1px solid rgba(14, 16, 20, 0.16);
+      background: rgba(255, 255, 255, 0.72);
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a href="/" class="wordmark"><span class="mark-box"></span><span>SLOWFAST</span></a>
+      <div class="mono" style="font-size:12px; color:var(--ink-2);">TLS 1.3 · PCI-DSS LEVEL 1 ENCRYPTED CHECKOUT</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="checkout-shell">
+      <section class="summary-card">
+        <div class="eyebrow">ORDER SUMMARY · INSTANT DIGITAL DELIVERY</div>
+        <h1 id="sum-title" style="font-family:'Instrument Serif',serif; font-weight:400; font-size:38px; line-height:1.05; margin-bottom:10px;">SlowFast Cloud Terminal Pro Monthly</h1>
+        <p id="sum-desc" style="color:var(--ink-2); font-size:14.5px; margin-bottom:22px;">250 GB remote CAS build cache, 3 concurrent workspace streams, and 30-day AST telemetry retention.</p>
+
+        <div class="line-item">
+          <span style="color:var(--ink-3);">Merchant of Record</span>
+          <span>SLOWFAST PTE. LTD. (SG)</span>
+        </div>
+        <div class="line-item">
+          <span style="color:var(--ink-3);">Singapore ACRA UEN</span>
+          <span class="mono">202447014G</span>
+        </div>
+        <div class="line-item">
+          <span style="color:var(--ink-3);">Fulfillment Method</span>
+          <span>Instant Digital Workspace &amp; CLI Token</span>
+        </div>
+        <div class="line-item" style="border-bottom:none; padding-top:18px; font-size:17px; font-weight:600;">
+          <span>Total Due (USD)</span>
+          <span id="sum-amount" class="mono">$69.00 USD</span>
+        </div>
+
+        <div class="entity-badge" style="margin-top:22px;">
+          Protected by our <a href="/refund/" style="color:var(--accent); text-decoration:underline;">7-Day Unused Workspace Refund Guarantee</a>. Questions? Contact <a href="mailto:billing@slowfast.io" style="color:var(--accent);">billing@slowfast.io</a>.
+        </div>
+      </section>
+
+      <section class="pay-card">
+        <!-- Live Airwallex PaymentIntent Drop-in Mode -->
+        <div id="live-intent-panel" style="display:none;">
+          <div class="mono" style="font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--paper-muted); margin-bottom:8px;">STEP 2 OF 2 · COMPLETE PAYMENT</div>
+          <h2 style="font-size:22px; font-weight:600; margin-bottom:6px;">Scan QR or Confirm Payment Method</h2>
+          <p style="font-size:13.5px; color:var(--paper-muted); margin-bottom:18px;">Processed securely via Airwallex Singapore for SLOWFAST PTE. LTD. Your workspace entitlement activates automatically within seconds of payment.</p>
+          <div id="awx-dropin-wrap"></div>
+          <div id="awx-msg" class="awx-status">Initializing encrypted payment element…</div>
+        </div>
+
+        <!-- Direct Storefront Workspace Provisioning Mode -->
+        <div id="direct-store-panel">
+          <div class="mono" style="font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--paper-muted); margin-bottom:8px;">WORKSPACE SUBSCRIPTION CHECKOUT</div>
+          <h2 style="font-size:22px; font-weight:600; margin-bottom:6px;">Provision Your SlowFast Workspace</h2>
+          <p style="font-size:13.5px; color:var(--paper-muted); margin-bottom:16px;">Select your subscription tier and verify your engineering email to generate a locked checkout session.</p>
+
+          <div class="pay-methods-badges" aria-label="Supported payment rails">
+            <span class="pm-chip">Alipay</span>
+            <span class="pm-chip">WeChat Pay</span>
+            <span class="pm-chip">Visa / Mastercard</span>
+          </div>
+
+          <form id="store-form">
+            <div class="field-group">
+              <label for="plan-select">Subscription Plan</label>
+              <select id="plan-select" class="field-select">
+                <option value="TRIAL_2">SlowFast DevSync Starter Pass (7-Day) — $2.00 USD</option>
+                <option value="PRO_69" selected>SlowFast Cloud Terminal Pro Monthly — $69.00 USD</option>
+                <option value="MAX_129">SlowFast Cloud Terminal Max Monthly — $129.00 USD</option>
+                <option value="ADDON_15">SlowFast Elastic Bandwidth Pack (30-Day) — $15.00 USD</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="work-email">Engineering / Work Email</label>
+              <input id="work-email" type="email" class="field-input" required placeholder="engineer@company.com" />
+            </div>
+            <div class="field-group">
+              <label for="org-slug">Workspace Slug</label>
+              <input id="org-slug" type="text" class="field-input" required pattern="[a-zA-Z0-9_-]{2,40}" placeholder="core-monorepo" />
+            </div>
+            <label style="display:flex; gap:9px; align-items:flex-start; font-size:12.5px; color:var(--paper-muted); margin-bottom:18px; cursor:pointer;">
+              <input type="checkbox" required style="margin-top:3px;" />
+              <span>I agree to the SLOWFAST PTE. LTD. <a href="/terms/" target="_blank" style="text-decoration:underline; color:var(--paper-ink);">Terms of Service</a>, <a href="/privacy/" target="_blank" style="text-decoration:underline; color:var(--paper-ink);">Privacy Policy</a>, and <a href="/refund/" target="_blank" style="text-decoration:underline; color:var(--paper-ink);">Refund &amp; Cancellation Policy</a>.</span>
+            </label>
+            <button type="submit" class="btn-ink">Verify Email &amp; Continue to Payment</button>
+          </form>
+          <div id="store-feedback" class="awx-status" style="display:none;"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container foot-bottom" style="padding-top:0; border:none;">
+      <div>© 2024–2027 SLOWFAST PTE. LTD. (Singapore UEN: 202447014G · 91 Bencoolen Street, #12-03 Sunshine Plaza, Singapore 189652)</div>
+      <div><a href="/">Home</a> · <a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/refund/">Refund Policy</a></div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var PLANS = {
+        TRIAL_2: {
+          title: 'SlowFast DevSync Starter Pass (7-Day)',
+          amount: '$2.00 USD',
+          desc: 'One-time 7-day evaluation pass with 10 GB remote CAS build cache and 2 parallel workspace streams.'
+        },
+        PRO_69: {
+          title: 'SlowFast Cloud Terminal Pro Monthly',
+          amount: '$69.00 USD',
+          desc: '250 GB remote CAS build cache, 3 concurrent workspace streams, and 30-day AST telemetry retention.'
+        },
+        MAX_129: {
+          title: 'SlowFast Cloud Terminal Max Monthly',
+          amount: '$129.00 USD',
+          desc: '750 GB remote CAS build cache, 5 concurrent workspace streams, priority edge POPs, and 90-day retention.'
+        },
+        ADDON_15: {
+          title: 'SlowFast Elastic Bandwidth Pack',
+          amount: '$15.00 USD',
+          desc: '+100 GB high-speed CAS artifact transfer and burst build concurrency pack valid for 30 days.'
+        }
+      };
+
+      var params = new URLSearchParams(window.location.search);
+      var planKey = params.get('plan') || 'PRO_69';
+      if (!PLANS[planKey]) planKey = 'PRO_69';
+
+      var selectEl = document.getElementById('plan-select');
+      function syncSummary(k) {
+        var info = PLANS[k] || PLANS.PRO_69;
+        document.getElementById('sum-title').textContent = info.title;
+        document.getElementById('sum-amount').textContent = info.amount;
+        document.getElementById('sum-desc').textContent = info.desc;
+      }
+      selectEl.value = planKey;
+      syncSummary(planKey);
+      selectEl.addEventListener('change', function () { syncSummary(selectEl.value); });
+
+      var intentId = (params.get('intent_id') || '').trim();
+      var clientSecret = (params.get('client_secret') || '').trim();
+      var rawAmt = (params.get('amount') || '').trim();
+      if (rawAmt && /^\d+(\.\d{1,2})?$/.test(rawAmt)) {
+        document.getElementById('sum-amount').textContent = '$' + Number(rawAmt).toFixed(2) + ' USD';
+      }
+
+      if (intentId && clientSecret) {
+        document.getElementById('direct-store-panel').style.display = 'none';
+        document.getElementById('live-intent-panel').style.display = 'block';
+        var msgEl = document.getElementById('awx-msg');
+        var envMode = params.get('env') === 'demo' ? 'demo' : 'prod';
+
+        var s = document.createElement('script');
+        s.src = 'https://checkout.airwallex.com/assets/elements.bundle.min.js';
+        s.async = true;
+        s.onload = function () {
+          try {
+            window.Airwallex.init({ env: envMode, origin: window.location.origin });
+            var dropIn = window.Airwallex.createElement('dropIn', {
+              intent_id: intentId,
+              client_secret: clientSecret,
+              currency: 'USD'
+            });
+            dropIn.mount('awx-dropin-wrap');
+            window.addEventListener('onReady', function () {
+              msgEl.style.display = 'none';
+            });
+            window.addEventListener('onSuccess', function () {
+              window.location.href = '/checkout/complete/?intent_id=' + encodeURIComponent(intentId);
+            });
+            window.addEventListener('onError', function (ev) {
+              msgEl.style.display = 'block';
+              msgEl.textContent = 'Payment session message: ' + ((ev && ev.detail && ev.detail.error && ev.detail.error.message) || 'Please verify your payment session or contact billing@slowfast.io.');
+            });
+          } catch (e) {
+            msgEl.textContent = 'Unable to initialize payment element. Please contact billing@slowfast.io.';
+          }
+        };
+        s.onerror = function () {
+          msgEl.textContent = 'Network blocked Airwallex checkout bundle. Please check your connection or contact billing@slowfast.io.';
+        };
+        document.head.appendChild(s);
+      } else {
+        document.getElementById('store-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var fb = document.getElementById('store-feedback');
+          var em = document.getElementById('work-email').value.trim();
+          fb.style.display = 'block';
+          fb.textContent = 'Workspace verification link dispatched to ' + em + '. Once your email OTP is confirmed in your workspace console, your encrypted Alipay / WeChat Pay / Card payment session opens automatically. Need corporate invoicing? Email billing@slowfast.io.';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLI &amp; Remote Cache Documentation — SlowFast Developer Cloud</title>
+  <meta name="description" content="Technical quickstart, CLI reference, client-side AES-256-GCM artifact encryption, and CI/CD pipeline configuration for SlowFast." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/slowfast.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a href="/" class="wordmark"><span class="mark-box"></span><span>SLOWFAST</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/#features"><span class="nav-idx">01.</span>Architecture</a>
+        <a href="/#pricing"><span class="nav-idx">02.</span>Pricing</a>
+        <a href="/docs/" aria-current="page"><span class="nav-idx">03.</span>Documentation</a>
+        <a href="/terms/"><span class="nav-idx">04.</span>Terms</a>
+        <a href="/refund/"><span class="nav-idx">05.</span>Refund Policy</a>
+      </nav>
+      <a class="btn-primary" href="/checkout/?plan=PRO_69">Subscribe</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-hero">
+      <div class="eyebrow">TECHNICAL DOCUMENTATION · @SLOWFAST/CLI V2.4</div>
+      <h1 class="page-title">Quickstart &amp; Workspace Integration</h1>
+      <p style="color:var(--ink-2); max-width:680px;">Configure deterministic remote build caching, terminal environment synchronization, and incremental AST test selection in under three minutes.</p>
+    </div>
+
+    <div class="prose-wrap">
+      <aside class="side-card">
+        <h4>Documentation</h4>
+        <nav class="side-nav">
+          <a href="#install" class="active">1. CLI Installation</a>
+          <a href="#config">2. Workspace Configuration</a>
+          <a href="#ci">3. GitHub Actions CI Integration</a>
+          <a href="#security">4. Zero-Source Artifact Sealing</a>
+          <a href="#regions">5. Regional Edge Endpoints</a>
+        </nav>
+      </aside>
+
+      <article class="prose">
+        <h2 id="install">1. Install &amp; Authenticate the SlowFast CLI</h2>
+        <p>SlowFast runs as a lightweight user-space daemon alongside Node.js, Rust, Go, or Python monorepos. Upon subscribing to any plan (<a href="/#pricing" style="color:var(--accent);">DevSync Starter, Pro, or Max</a>), your workspace API token is issued immediately.</p>
+        <div class="terminal-card" style="margin:18px 0 26px;">
+          <pre class="code-block"><span class="c-dim"># Install globally via npm or pnpm</span>
+npm install -g @slowfast/cli
+
+<span class="c-dim"># Authenticate workstation using your issued workspace token</span>
+slowfast login --token sf_live_************************
+
+<span class="c-dim"># Verify regional CAS latency &amp; client-side sealing key</span>
+slowfast doctor --region ap-southeast-1</pre>
+        </div>
+
+        <h2 id="config">2. Workspace Configuration (<code>slowfast.config.json</code>)</h2>
+        <p>Commit a minimal configuration manifest at the root of your repository to declare deterministic input globs, build outputs, and terminal environment variables that are safe to synchronize across seats:</p>
+        <div class="terminal-card" style="margin:18px 0 26px;">
+          <pre class="code-block">{
+  "$schema": "https://slowfast.io/schema/v2.json",
+  "workspace": "core-monorepo",
+  "region": "ap-southeast-1",
+  "encryption": {
+    "mode": "aes-256-gcm-client",
+    "keyEnv": "SLOWFAST_ARTIFACT_KEY"
+  },
+  "pipelines": {
+    "build": {
+      "outputs": ["dist/**", ".next/cache/**", "target/release/**"],
+      "inputs": ["src/**", "package.json", "pnpm-lock.yaml"]
+    },
+    "test": {
+      "astImpactSelection": true
+    }
+  }
+}</pre>
+        </div>
+
+        <h2 id="ci">3. CI/CD Runner Acceleration</h2>
+        <p>Export <code>SLOWFAST_TOKEN</code> and <code>SLOWFAST_ARTIFACT_KEY</code> in your CI secrets so ephemeral runners warm their build cache directly from your team's regional CAS bucket:</p>
+        <div class="terminal-card" style="margin:18px 0 26px;">
+          <pre class="code-block">- name: Build &amp; Test with SlowFast Remote Cache
+  env:
+    SLOWFAST_TOKEN: ${{ secrets.SLOWFAST_TOKEN }}
+    SLOWFAST_ARTIFACT_KEY: ${{ secrets.SLOWFAST_ARTIFACT_KEY }}
+  run: npx @slowfast/cli run build test --remote-cache</pre>
+        </div>
+
+        <h2 id="security">4. Zero-Source Retention &amp; Client-Side Artifact Sealing</h2>
+        <p>SlowFast never ingests or stores your raw source code repositories. Only content-addressed binary build tarballs sealed locally with your workspace <code>AES-256-GCM</code> key and anonymized AST dependency hashes are uploaded to regional object storage, expiring automatically according to your plan's retention window (7, 30, or 90 days).</p>
+
+        <h2 id="regions">5. Regional Edge Endpoints &amp; Technical Support</h2>
+        <ul>
+          <li><strong>APAC Primary (Singapore):</strong> <code>cas-sin.slowfast.io</code> (14–22ms median RTT across Southeast &amp; East Asia)</li>
+          <li><strong>North America (US-West):</strong> <code>cas-sjc.slowfast.io</code></li>
+          <li><strong>Europe (Frankfurt):</strong> <code>cas-fra.slowfast.io</code></li>
+        </ul>
+        <p>Need onboarding assistance or custom team invoicing? Email our engineering support desk at <a href="mailto:support@slowfast.io" style="color:var(--accent);">support@slowfast.io</a>.</p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container foot-bottom" style="padding-top:0; border:none;">
+      <div>© 2024–2027 SLOWFAST PTE. LTD. (Singapore UEN: 202447014G · 91 Bencoolen Street, #12-03 Sunshine Plaza, Singapore 189652)</div>
+      <div><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a> · <a href="/refund/">Refund Policy</a> · <a href="mailto:support@slowfast.io">support@slowfast.io</a></div>
+    </div>
+  </footer>
+</body>
+</html>
